@@ -81,7 +81,7 @@ class Model(ABC):
                 valid = valid & ~zero_mask
 
             concentration = concentration[valid]
-            kwargs = {"concentration": concentration}
+            kwargs["concentration"] = concentration
 
         y = y[valid]
         x = x[valid]
