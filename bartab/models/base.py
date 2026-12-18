@@ -76,10 +76,6 @@ class Model(ABC):
         concentration = kwargs.get('concentration', None)
         if concentration is not None:
             kwargs.pop('concentration')
-            zero_mask = concentration == 0.
-            if zero_mask.any():
-                valid = valid & ~zero_mask
-
             concentration = concentration[valid]
             kwargs["concentration"] = concentration
 
@@ -149,6 +145,14 @@ class Model(ABC):
         else:
             print_err(f"[INFO] Calculating observation weights: {weights=}, {weight_kwargs}")
             weights = self.calculate_weights_matrix(Y, weights, **weight_kwargs)
+
+        if (model._name == 'WLS') | (model._name == 'OLS'):
+            valid_conc = np.ones(x.shape, dtype=bool)
+        elif model._name == 'HillFitnessModel':
+            concentration = kwargs.get('concentration', None)
+            zero_mask = concentration == 0.
+            valid_conc = ~zero_mask 
+
         if Y.shape[0] > 10:
             from tqdm.auto import tqdm
             Y = tqdm(Y, desc="Fitting models")
@@ -161,7 +165,7 @@ class Model(ABC):
         )):
             this_base_result = base_result | {"i": i}
             error_suffix = f"{_valid.mean()=}, {finite_y.mean()=}, {finite_X.mean()=}"
-            this_valid = _valid & finite_y & finite_X
+            this_valid = _valid & finite_y & finite_X & valid_conc
             if w is not None:
                 finite_w = np.isfinite(w)
                 nonzero_w = (w > 0.)
