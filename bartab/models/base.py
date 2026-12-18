@@ -146,10 +146,10 @@ class Model(ABC):
             print_err(f"[INFO] Calculating observation weights: {weights=}, {weight_kwargs}")
             weights = self.calculate_weights_matrix(Y, weights, **weight_kwargs)
 
-        if (model._name == 'WLS') | (model._name == 'OLS'):
+        concentration = kwargs.get('concentration', None)
+        if concentration is None:
             valid_conc = np.ones(x.shape, dtype=bool)
-        elif model._name == 'HillFitnessModel':
-            concentration = kwargs.get('concentration', None)
+        elif concentration is not None:
             zero_mask = concentration == 0.
             valid_conc = ~zero_mask 
 
